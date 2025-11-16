@@ -82,8 +82,7 @@ def generar_ruido_rosa_fft(duracion=5.0, fs=44100, amplitud=0.5):
     n_fft = 2 ** int(np.ceil(np.log2(n_samples)))
     
     # Generar ruido blanco complejo en frecuencia
-    espectro_blanco = (np.random.randn(n_fft // 2 + 1) + 
-                       1j * np.random.randn(n_fft // 2 + 1))
+    espectro_blanco = (np.random.randn(n_fft // 2 + 1) + 1j * np.random.randn(n_fft // 2 + 1))
     
     # Vector de frecuencias
     freqs = np.fft.rfftfreq(n_fft, 1/fs)

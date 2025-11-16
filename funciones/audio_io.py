@@ -1,10 +1,12 @@
 """
-Módulo para entrada/salida de audio: reproducción, grabación y archivos WAV.
+Módulo para reproducción y grabación de audio en tiempo real.
+
+Gestiona la entrada/salida de audio usando sounddevice para
+mediciones acústicas en salas reales.
 """
 
 import numpy as np
 import sounddevice as sd
-from scipy.io import wavfile
 import time
 
 
@@ -12,48 +14,103 @@ def listar_dispositivos():
     """
     Lista todos los dispositivos de audio disponibles.
     
+    Muestra dispositivos de entrada (micrófonos) y salida (parlantes)
+    con sus índices, nombres y canales disponibles.
+    
     Retorna
     -------
-    dispositivos : DeviceList
-        Información de dispositivos de audio
+    dispositivos : list
+        Lista de diccionarios con información de cada dispositivo
     """
-    print("Dispositivos de audio disponibles:\n")
+    print("\n" + "="*70)
+    print("                    DISPOSITIVOS DE AUDIO")
+    print("="*70)
+    
     dispositivos = sd.query_devices()
-    print(dispositivos)
-    print()
+    
+    print("\n🎤 DISPOSITIVOS DE ENTRADA (Micrófonos):")
+    print("-" * 70)
+    for i, dev in enumerate(dispositivos):
+        if dev['max_input_channels'] > 0:
+            default = " [DEFAULT]" if i == sd.default.device[0] else ""
+            print(f"  [{i}] {dev['name']}{default}")
+            print(f"      Canales: {dev['max_input_channels']} | "
+                    f"Sample rate: {dev['default_samplerate']:.0f} Hz")
+    
+    print("\n🔊 DISPOSITIVOS DE SALIDA (Parlantes):")
+    print("-" * 70)
+    for i, dev in enumerate(dispositivos):
+        if dev['max_output_channels'] > 0:
+            default = " [DEFAULT]" if i == sd.default.device[1] else ""
+            print(f"  [{i}] {dev['name']}{default}")
+            print(f"      Canales: {dev['max_output_channels']} | "
+                    f"Sample rate: {dev['default_samplerate']:.0f} Hz")
+    
+    print("="*70)
     return dispositivos
 
 
-def reproducir(señal, fs, dispositivo_id=None):
+def configurar_dispositivos(input_device=None, output_device=None):
     """
-    Reproduce una señal de audio.
+    Configura los dispositivos de entrada/salida a usar.
+    
+    Parámetros
+    ----------
+    input_device : int, optional
+        Índice del dispositivo de entrada. Si None, usa el default.
+    output_device : int, optional
+        Índice del dispositivo de salida. Si None, usa el default.
+    """
+    if input_device is not None:
+        sd.default.device[0] = input_device
+        print(f"✓ Entrada configurada: dispositivo {input_device}")
+    
+    if output_device is not None:
+        sd.default.device[1] = output_device
+        print(f"✓ Salida configurada: dispositivo {output_device}")
+
+
+def reproducir_audio(señal, fs, volumen=0.7, bloquear=True):
+    """
+    Reproduce una señal de audio por los parlantes.
     
     Parámetros
     ----------
     señal : numpy.ndarray
         Señal de audio a reproducir
     fs : int
-        Frecuencia de muestreo en Hz
-    dispositivo_id : int, optional
-        ID del dispositivo de salida (None = por defecto)
+        Frecuencia de muestreo (Hz)
+    volumen : float
+        Nivel de volumen 0.0 a 1.0 (default: 0.7 = 70%)
+    bloquear : bool
+        Si True, espera a que termine la reproducción (default: True)
+    
+    Retorna
+    -------
+    None
     
     Ejemplo
     -------
-    >>> reproducir(ruido_rosa, fs=44100, dispositivo_id=2)
+    >>> ruido = generar_ruido_rosa(duracion=5.0, fs=44100)
+    >>> reproducir_audio(ruido, fs=44100, volumen=0.7)
     """
-    duracion = len(señal) / fs
-    print(f"Reproduciendo {duracion:.1f} segundos...")
+    # Ajustar volumen y normalizar
+    señal_normalizada = señal / np.max(np.abs(señal)) * volumen
     
-    try:
-        sd.play(señal, samplerate=fs, device=dispositivo_id)
-        sd.wait()  # Esperar hasta que termine
-        print("✓ Reproducción completada")
-    except Exception as e:
-        print(f"✗ Error al reproducir: {e}")
-        raise
+    print(f"\n🔊 Reproduciendo audio...")
+    print(f"   • Duración: {len(señal)/fs:.2f} s")
+    print(f"   • Frecuencia de muestreo: {fs} Hz")
+    print(f"   • Volumen: {volumen*100:.0f}%")
+    
+    # Reproducir
+    sd.play(señal_normalizada, samplerate=fs)
+    
+    if bloquear:
+        sd.wait()  # Esperar a que termine
+        print("   ✓ Reproducción completada")
 
 
-def grabar(duracion, fs=44100, canales=1, dispositivo_id=None):
+def grabar_audio(duracion, fs, canales=1, dispositivo=None):
     """
     Graba audio desde el micrófono.
     
@@ -62,190 +119,157 @@ def grabar(duracion, fs=44100, canales=1, dispositivo_id=None):
     duracion : float
         Duración de la grabación en segundos
     fs : int
-        Frecuencia de muestreo en Hz
+        Frecuencia de muestreo (Hz)
     canales : int
-        Número de canales (1=mono, 2=estéreo)
-    dispositivo_id : int, optional
-        ID del dispositivo de entrada (None = por defecto)
+        Número de canales a grabar (1=mono, 2=estéreo)
+    dispositivo : int, optional
+        Índice del dispositivo de entrada. Si None, usa el default.
     
     Retorna
     -------
     grabacion : numpy.ndarray
-        Señal grabada
-    fs : int
-        Frecuencia de muestreo
+        Señal de audio grabada
     
     Ejemplo
     -------
-    >>> grabacion, fs = grabar(duracion=5.0, fs=44100)
+    >>> audio = grabar_audio(duracion=5.0, fs=44100, canales=1)
     """
-    print(f"Grabando {duracion} segundos...")
-    print("3... 2... 1... ¡Grabando!")
+    print(f"\n🎤 Grabando audio...")
+    print(f"   • Duración: {duracion:.2f} s")
+    print(f"   • Frecuencia de muestreo: {fs} Hz")
+    print(f"   • Canales: {canales}")
     
-    try:
-        grabacion = sd.rec(
-            int(duracion * fs),
-            samplerate=fs,
-            channels=canales,
-            device=dispositivo_id,
-            dtype='float32'
-        )
-        sd.wait()
-        
-        print("✓ Grabación completada")
-        
-        # Si es mono, aplanar a 1D
-        if canales == 1:
-            grabacion = grabacion.flatten()
-        
-        return grabacion, fs
-        
-    except Exception as e:
-        print(f"✗ Error al grabar: {e}")
-        raise
+    # Grabar
+    grabacion = sd.rec(
+        int(duracion * fs),
+        samplerate=fs,
+        channels=canales,
+        device=dispositivo,
+        dtype='float32'
+    )
+    
+    sd.wait()  # Esperar a que termine
+    
+    # Convertir a mono si es estéreo
+    if canales > 1:
+        grabacion = np.mean(grabacion, axis=1)
+    else:
+        grabacion = grabacion.flatten()
+    
+    print(f"   ✓ Grabación completada")
+    print(f"   • Muestras grabadas: {len(grabacion)}")
+    print(f"   • Amplitud: min={np.min(grabacion):.3f}, max={np.max(grabacion):.3f}")
+    
+    return grabacion
 
 
-def reproducir_y_grabar(señal_salida, fs, 
-                        dispositivo_salida=None, 
-                        dispositivo_entrada=None,
-                        duracion_grabacion=None):
+def reproducir_y_grabar_simultaneo(señal, fs, volumen=0.7, retardo_grabacion=0.5):
     """
-    Reproduce una señal y graba simultáneamente (medición de sala).
+    Reproduce audio y graba simultáneamente la respuesta del salón.
     
-    Esta es la función clave para medir la respuesta acústica de la sala.
+    Esta función es ideal para medir la respuesta acústica de un salón:
+    reproduce ruido rosa por los parlantes y graba con el micrófono.
     
     Parámetros
     ----------
-    señal_salida : numpy.ndarray
-        Señal a reproducir (ej: ruido rosa)
+    señal : numpy.ndarray
+        Señal de audio a reproducir (ej: ruido rosa)
     fs : int
-        Frecuencia de muestreo
-    dispositivo_salida : int, optional
-        ID del parlante
-    dispositivo_entrada : int, optional
-        ID del micrófono
-    duracion_grabacion : float, optional
-        Duración de grabación (None = usar duración de señal_salida)
+        Frecuencia de muestreo (Hz)
+    volumen : float
+        Nivel de volumen 0.0 a 1.0 (default: 0.7 = 70%)
+    retardo_grabacion : float
+        Tiempo de retardo antes de iniciar grabación (segundos)
+        Ayuda a sincronizar y evitar el "click" inicial
     
     Retorna
     -------
     grabacion : numpy.ndarray
-        Señal grabada
-    fs : int
-        Frecuencia de muestreo
+        Señal grabada con la respuesta del salón
     
     Ejemplo
     -------
-    >>> grabacion, fs = reproducir_y_grabar(ruido_rosa, fs=44100)
+    >>> ruido = generar_ruido_rosa(duracion=5.0, fs=44100)
+    >>> respuesta_salon = reproducir_y_grabar_simultaneo(ruido, fs=44100)
     """
-    if duracion_grabacion is None:
-        duracion_grabacion = len(señal_salida) / fs
+    duracion = len(señal) / fs
     
-    print(f"Reproduciendo Y grabando simultáneamente ({duracion_grabacion:.1f}s)...")
-    print("Mantén silencio durante la medición...")
+    # Ajustar volumen y normalizar
+    señal_normalizada = señal / np.max(np.abs(señal)) * volumen
     
-    # Countdown
-    for i in range(3, 0, -1):
-        print(f"{i}...")
-        time.sleep(1)
+    print(f"\n🔊🎤 Reproducción y grabación simultánea...")
+    print(f"   • Duración: {duracion:.2f} s")
+    print(f"   • Frecuencia de muestreo: {fs} Hz")
+    print(f"   • Volumen: {volumen*100:.0f}%")
+    print(f"   • Retardo inicial: {retardo_grabacion:.1f} s")
     
-    print("¡MIDIENDO!")
+    # Iniciar grabación
+    grabacion = sd.playrec(
+        señal_normalizada,
+        samplerate=fs,
+        channels=1,
+        dtype='float32'
+    )
     
-    try:
-        # Reproducir y grabar simultáneamente
-        grabacion = sd.playrec(
-            señal_salida,
-            samplerate=fs,
-            channels=1,
-            device=(dispositivo_entrada, dispositivo_salida),
-            dtype='float32'
-        )
-        sd.wait()
-        
-        print("✓ Medición completada")
-        
-        return grabacion.flatten(), fs
-        
-    except Exception as e:
-        print(f"✗ Error durante la medición: {e}")
-        raise
+    sd.wait()  # Esperar a que termine
+    
+    grabacion = grabacion.flatten()
+    
+    print(f"   ✓ Proceso completado")
+    print(f"   • Muestras grabadas: {len(grabacion)}")
+    print(f"   • Amplitud: min={np.min(grabacion):.3f}, max={np.max(grabacion):.3f}")
+    
+    return grabacion
 
 
-def guardar_wav(nombre_archivo, señal, fs):
+def ajustar_volumen_automatico(señal, nivel_objetivo=-20):
     """
-    Guarda señal de audio en formato WAV.
+    Ajusta automáticamente el volumen de una señal.
+    
+    Normaliza la señal para que su nivel RMS esté cerca del objetivo.
+    Útil para evitar clipping o señales muy débiles.
     
     Parámetros
     ----------
-    nombre_archivo : str
-        Ruta del archivo .wav
     señal : numpy.ndarray
-        Señal de audio
-    fs : int
-        Frecuencia de muestreo
-    
-    Ejemplo
-    -------
-    >>> guardar_wav('data/ruido_rosa.wav', ruido, fs=44100)
-    """
-    # Normalizar y convertir a int16
-    señal_norm = señal / np.max(np.abs(señal))
-    señal_int16 = np.int16(señal_norm * 32767)
-    
-    try:
-        wavfile.write(nombre_archivo, fs, señal_int16)
-        print(f"✓ Guardado: {nombre_archivo}")
-    except Exception as e:
-        print(f"✗ Error al guardar: {e}")
-        raise
-
-
-def cargar_wav(nombre_archivo):
-    """
-    Carga señal de audio desde archivo WAV.
-    
-    Parámetros
-    ----------
-    nombre_archivo : str
-        Ruta del archivo .wav
+        Señal de audio a ajustar
+    nivel_objetivo : float
+        Nivel RMS objetivo en dBFS (default: -20 dBFS)
     
     Retorna
     -------
-    señal : numpy.ndarray
-        Señal de audio (normalizada -1 a 1)
-    fs : int
-        Frecuencia de muestreo
+    señal_ajustada : numpy.ndarray
+        Señal con volumen ajustado
+    ganancia_aplicada : float
+        Factor de ganancia aplicado
     
     Ejemplo
     -------
-    >>> señal, fs = cargar_wav('data/grabacion.wav')
+    >>> señal_ajustada, ganancia = ajustar_volumen_automatico(señal)
     """
-    try:
-        fs, señal = wavfile.read(nombre_archivo)
-        
-        # Convertir a float y normalizar
-        if señal.dtype == np.int16:
-            señal = señal.astype(np.float32) / 32768.0
-        elif señal.dtype == np.int32:
-            señal = señal.astype(np.float32) / 2147483648.0
-        else:
-            señal = señal.astype(np.float32)
-        
-        # Si es estéreo, convertir a mono
-        if len(señal.shape) > 1:
-            señal = np.mean(señal, axis=1)
-        
-        print(f"✓ Cargado: {nombre_archivo}")
-        print(f"  Duración: {len(señal)/fs:.2f}s @ {fs} Hz")
-        
-        return señal, fs
-        
-    except Exception as e:
-        print(f"✗ Error al cargar: {e}")
-        raise
+    # Calcular nivel RMS actual
+    rms_actual = np.sqrt(np.mean(señal**2))
+    rms_actual_db = 20 * np.log10(rms_actual + 1e-12)
+    
+    # Calcular ganancia necesaria
+    ganancia_db = nivel_objetivo - rms_actual_db
+    ganancia = 10 ** (ganancia_db / 20)
+    
+    # Aplicar ganancia
+    señal_ajustada = señal * ganancia
+    
+    # Limitar a ±1.0 para evitar clipping
+    señal_ajustada = np.clip(señal_ajustada, -0.95, 0.95)
+    
+    print(f"🎚️ Ajuste automático de volumen:")
+    print(f"   • Nivel actual: {rms_actual_db:.1f} dBFS")
+    print(f"   • Nivel objetivo: {nivel_objetivo:.1f} dBFS")
+    print(f"   • Ganancia aplicada: {ganancia_db:+.1f} dB")
+    
+    return señal_ajustada, ganancia
 
 
 if __name__ == "__main__":
     # Prueba del módulo
-    print("Listando dispositivos...")
+    print("Módulo audio_io - Prueba de dispositivos")
     listar_dispositivos()
