@@ -53,57 +53,6 @@ def generar_ruido_rosa(duracion=5.0, fs=44100, amplitud=0.5):
     
     return ruido_rosa, fs
 
-
-def generar_ruido_rosa_fft(duracion=5.0, fs=44100, amplitud=0.5):
-    """
-    Genera ruido rosa usando método FFT (más preciso espectralmente).
-    
-    Este método crea el espectro 1/sqrt(f) directamente en frecuencia
-    y luego transforma a dominio temporal.
-    
-    Parámetros
-    ----------
-    duracion : float
-        Duración en segundos
-    fs : int
-        Frecuencia de muestreo en Hz
-    amplitud : float
-        Amplitud máxima normalizada
-    
-    Retorna
-    -------
-    ruido_rosa : numpy.ndarray
-        Señal de ruido rosa
-    fs : int
-        Frecuencia de muestreo
-    """
-    # Número de muestras (potencia de 2 para FFT eficiente)
-    n_samples = int(duracion * fs)
-    n_fft = 2 ** int(np.ceil(np.log2(n_samples)))
-    
-    # Generar ruido blanco complejo en frecuencia
-    espectro_blanco = (np.random.randn(n_fft // 2 + 1) + 1j * np.random.randn(n_fft // 2 + 1))
-    
-    # Vector de frecuencias
-    freqs = np.fft.rfftfreq(n_fft, 1/fs)
-    freqs[0] = 1.0  # Evitar división por cero en DC
-    
-    # Aplicar filtro 1/sqrt(f) para ruido rosa
-    filtro_rosa = 1.0 / np.sqrt(freqs)
-    espectro_rosa = espectro_blanco * filtro_rosa
-    
-    # Transformada inversa
-    ruido_rosa = np.fft.irfft(espectro_rosa, n_fft)
-    
-    # Truncar a duración deseada
-    ruido_rosa = ruido_rosa[:n_samples]
-    
-    # Normalizar
-    ruido_rosa = ruido_rosa / np.max(np.abs(ruido_rosa)) * amplitud
-    
-    return ruido_rosa, fs
-
-
 def verificar_espectro_rosa(ruido, fs, n_octavas=10):
     """
     Verifica que el espectro sea efectivamente rosa.

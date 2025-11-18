@@ -234,36 +234,6 @@ def aplicar_filtro(señal, filtro_dict):
     
     return señal_filtrada
 
-
-def respuesta_frecuencia_filtro(b, a, fs=44100, n_puntos=1024):
-    """
-    Calcula la respuesta en frecuencia de un filtro.
-    
-    Parámetros
-    ----------
-    b, a : numpy.ndarray
-        Coeficientes del filtro
-    fs : int
-        Frecuencia de muestreo
-    n_puntos : int
-        Número de puntos de frecuencia a calcular
-    
-    Retorna
-    -------
-    freqs : numpy.ndarray
-        Vector de frecuencias (Hz)
-    H_mag : numpy.ndarray
-        Magnitud de la respuesta (lineal)
-    H_db : numpy.ndarray
-        Magnitud en dB
-    """
-    w, h = signal.freqz(b, a, worN=n_puntos, fs=fs)
-    H_mag = np.abs(h)
-    H_db = 20 * np.log10(H_mag + 1e-12)
-    
-    return w, H_mag, H_db
-
-
 if __name__ == "__main__":
     # Prueba del módulo
     print("Diseñando banco de filtros Butterworth...")

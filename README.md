@@ -292,7 +292,7 @@ filtros, fc = diseñar_banco_filtros(
 
 ---
 
-## 📊 Resultados Esperados
+## Resultados Esperados
 
 ### Ejemplo de Análisis (Ruido Rosa Ideal)
 
@@ -524,37 +524,7 @@ guardar_wav('output/musica_ecualizada.wav', audio_ecualizado, fs)
 
 ## 📝 Autor
 
-**Joaquín Martirena**  
-Materia: Procesamiento de Señales  
+**Joaquín Martirena y Domenico Federico**  
+Materia: Muestreo y Procesamiento de Señales  
 Universidad de Montevideo  
 Año: 2025
-
----
-
-## 📄 Licencia
-
-MIT License - Libre para uso académico y personal.
-
-```
-Copyright (c) 2025 Joaquín Martirena
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so.
-```
-
----
-
-## 🙏 Agradecimientos
-
-- **SciPy Community** - Por las herramientas de procesamiento digital de señales
-- **NumPy Developers** - Por las operaciones numéricas eficientes
-- **Paul Kellett** - Por el algoritmo IIR de ruido rosa
-- **Comunidad de Audio DSP** - Por compartir conocimiento sobre filtros y ecualización
-
----
-
-**✨ Sistema listo para experimentar con ecualización automática! �**
