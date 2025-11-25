@@ -109,7 +109,7 @@ audio_eq = aplicar_ecualizacion(audio_original, filtros, ganancias)
 
 ---
 
-## 🎯 Principios de Diseño
+## Principios de Diseño
 
 ### Separación de responsabilidades
 - Cada módulo hace **una cosa** bien
@@ -128,7 +128,7 @@ audio_eq = aplicar_ecualizacion(audio_original, filtros, ganancias)
 
 ---
 
-## ✅ Testing Individual
+## Testing Individual
 
 Cada módulo tiene un `if __name__ == "__main__":` para prueba rápida:
 

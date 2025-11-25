@@ -110,7 +110,7 @@ def diseñar_banco_filtros(bandas_octava, fs=44100, orden=4, usar_sos=True, fir_
     >>> from funciones.filtros import generar_bandas_tercios_octava
     >>> bandas = generar_bandas_tercios_octava(f_min=63, f_max=16000)
     >>> filtros, fc = diseñar_banco_filtros(bandas, fs=44100, orden=4, usar_sos=True)
-    >>> # ⚠️  AVISO: Cambiando automáticamente de fs=44100 Hz a fs=48000 Hz
+    >>> # AVISO: Cambiando automáticamente de fs=44100 Hz a fs=48000 Hz
     >>> 
     >>> # Bandas personalizadas
     >>> bandas_custom = [100, 200, 400, 800, 1600, 3200, 6400]
@@ -126,7 +126,7 @@ def diseñar_banco_filtros(bandas_octava, fs=44100, orden=4, usar_sos=True, fir_
     # Para tercios de octava: f_high = fc * 2^(1/6)
     max_freq_necesaria = np.max(bandas_octava) * (2 ** (1/6))
     if max_freq_necesaria >= fs / 2:
-        print(f"\n⚠️  AVISO: Frecuencia máxima requerida ({max_freq_necesaria:.0f} Hz) supera Nyquist (fs/2 = {fs/2:.0f} Hz)")
+        print(f"\nAVISO: Frecuencia máxima requerida ({max_freq_necesaria:.0f} Hz) supera Nyquist (fs/2 = {fs/2:.0f} Hz)")
         print(f"    Cambiando automáticamente de fs={fs} Hz a fs=48000 Hz")
         fs = 48000
         print(f"    Nuevo límite de Nyquist: {fs/2:.0f} Hz\n")
@@ -143,7 +143,7 @@ def diseñar_banco_filtros(bandas_octava, fs=44100, orden=4, usar_sos=True, fir_
         
         # Verificar Nyquist (con margen de seguridad del 5%)
         if f_high >= fs / 2 * 0.95:
-            print(f"⚠ Banda {fc} Hz demasiado alta para fs={fs}, omitida")
+            print(f"ADVERTENCIA: Banda {fc} Hz demasiado alta para fs={fs}, omitida")
             continue
         
         # Normalizar frecuencias respecto a frecuencia de Nyquist (recalculado con fs actualizado)
@@ -241,5 +241,5 @@ if __name__ == "__main__":
     bandas = [250, 500, 1000, 2000, 4000, 8000]
     filtros, fc = diseñar_banco_filtros(bandas, fs=44100, orden=3)
     
-    print(f"✓ Banco diseñado: {len(filtros)} filtros")
+    print(f"Banco diseñado: {len(filtros)} filtros")
     print(f"  Frecuencias centrales: {fc}")

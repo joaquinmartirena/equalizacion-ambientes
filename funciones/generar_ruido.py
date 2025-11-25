@@ -107,7 +107,7 @@ if __name__ == "__main__":
     # Prueba del módulo
     print("Generando ruido rosa...")
     ruido, fs = generar_ruido_rosa(duracion=3.0)
-    print(f"✓ Generado: {len(ruido)} muestras a {fs} Hz")
+    print(f"Generado: {len(ruido)} muestras a {fs} Hz")
     
     # Verificar espectro
     fc, energias = verificar_espectro_rosa(ruido, fs, n_octavas=8)

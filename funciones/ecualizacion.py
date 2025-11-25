@@ -75,5 +75,5 @@ if __name__ == "__main__":
     # Aplicar ecualización
     señal_eq = aplicar_ecualizacion(señal, filtros, ganancias)
     
-    print(f"✓ Señal ecualizada: {len(señal_eq)} muestras")
+    print(f"Señal ecualizada: {len(señal_eq)} muestras")
     print(f"  Máximo: {np.max(np.abs(señal_eq)):.3f}")

@@ -28,7 +28,7 @@ def listar_dispositivos():
     
     dispositivos = sd.query_devices()
     
-    print("\n🎤 DISPOSITIVOS DE ENTRADA (Micrófonos):")
+    print("\nDISPOSITIVOS DE ENTRADA (Micrófonos):")
     print("-" * 70)
     for i, dev in enumerate(dispositivos):
         if dev['max_input_channels'] > 0:
@@ -37,7 +37,7 @@ def listar_dispositivos():
             print(f"      Canales: {dev['max_input_channels']} | "
                     f"Sample rate: {dev['default_samplerate']:.0f} Hz")
     
-    print("\n🔊 DISPOSITIVOS DE SALIDA (Parlantes):")
+    print("\nDISPOSITIVOS DE SALIDA (Parlantes):")
     print("-" * 70)
     for i, dev in enumerate(dispositivos):
         if dev['max_output_channels'] > 0:
@@ -97,7 +97,7 @@ def reproducir_audio(señal, fs, volumen=0.7, bloquear=True):
     # Ajustar volumen y normalizar
     señal_normalizada = señal / np.max(np.abs(señal)) * volumen
     
-    print(f"\n🔊 Reproduciendo audio...")
+    print(f"\nReproduciendo audio...")
     print(f"   • Duración: {len(señal)/fs:.2f} s")
     print(f"   • Frecuencia de muestreo: {fs} Hz")
     print(f"   • Volumen: {volumen*100:.0f}%")
@@ -107,7 +107,7 @@ def reproducir_audio(señal, fs, volumen=0.7, bloquear=True):
     
     if bloquear:
         sd.wait()  # Esperar a que termine
-        print("   ✓ Reproducción completada")
+        print("   Reproducción completada")
 
 
 def grabar_audio(duracion, fs, canales=1, dispositivo=None):
@@ -134,7 +134,7 @@ def grabar_audio(duracion, fs, canales=1, dispositivo=None):
     -------
     >>> audio = grabar_audio(duracion=5.0, fs=44100, canales=1)
     """
-    print(f"\n🎤 Grabando audio...")
+    print(f"\n Grabando audio...")
     print(f"   • Duración: {duracion:.2f} s")
     print(f"   • Frecuencia de muestreo: {fs} Hz")
     print(f"   • Canales: {canales}")
@@ -156,7 +156,7 @@ def grabar_audio(duracion, fs, canales=1, dispositivo=None):
     else:
         grabacion = grabacion.flatten()
     
-    print(f"   ✓ Grabación completada")
+    print(f"   Grabación completada")
     print(f"   • Muestras grabadas: {len(grabacion)}")
     print(f"   • Amplitud: min={np.min(grabacion):.3f}, max={np.max(grabacion):.3f}")
     
@@ -197,7 +197,7 @@ def reproducir_y_grabar_simultaneo(señal, fs, volumen=0.7, retardo_grabacion=0.
     # Ajustar volumen y normalizar
     señal_normalizada = señal / np.max(np.abs(señal)) * volumen
     
-    print(f"\n🔊🎤 Reproducción y grabación simultánea...")
+    print(f"\n Reproducción y grabación simultánea...")
     print(f"   • Duración: {duracion:.2f} s")
     print(f"   • Frecuencia de muestreo: {fs} Hz")
     print(f"   • Volumen: {volumen*100:.0f}%")
@@ -215,7 +215,7 @@ def reproducir_y_grabar_simultaneo(señal, fs, volumen=0.7, retardo_grabacion=0.
     
     grabacion = grabacion.flatten()
     
-    print(f"   ✓ Proceso completado")
+    print(f"   Proceso completado")
     print(f"   • Muestras grabadas: {len(grabacion)}")
     print(f"   • Amplitud: min={np.min(grabacion):.3f}, max={np.max(grabacion):.3f}")
     
@@ -261,7 +261,7 @@ def ajustar_volumen_automatico(señal, nivel_objetivo=-20):
     # Limitar a ±1.0 para evitar clipping
     señal_ajustada = np.clip(señal_ajustada, -0.95, 0.95)
     
-    print(f"🎚️ Ajuste automático de volumen:")
+    print(f"Ajuste automático de volumen:")
     print(f"   • Nivel actual: {rms_actual_db:.1f} dBFS")
     print(f"   • Nivel objetivo: {nivel_objetivo:.1f} dBFS")
     print(f"   • Ganancia aplicada: {ganancia_db:+.1f} dB")

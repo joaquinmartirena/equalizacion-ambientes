@@ -1,4 +1,4 @@
-# 🎵 Sistema de Ecualización Automática en Salón Real
+# Sistema de Ecualización Automática en Salón Real
 
 **Proyecto de Procesamiento de Señales - Universidad de Montevideo**
 
@@ -6,7 +6,7 @@ Sistema completo de medición y ecualización de salas usando banco de filtros (
 
 ---
 
-## 📋 Descripción
+## Descripción
 
 Este sistema implementa un método profesional de medición acústica y ecualización automática:
 
@@ -18,46 +18,48 @@ Este sistema implementa un método profesional de medición acústica y ecualiza
 6. **Aplica ecualización** filtrando y sumando bandas con sus ganancias
 7. **Valida** reproduciendo la señal ecualizada y midiendo mejora
 
-### ⚡ Características Principales
+### Características Principales
 
-- ✅ **Audio I/O en tiempo real** con `sounddevice` (reproducción y grabación simultánea)
-- ✅ **25 bandas de tercios de octava** según IEC 61260-1:2014
-- ✅ **Filtros Butterworth SOS** para estabilidad numérica en graves
-- ✅ **Verificación automática de Nyquist** con auto-switch a 48 kHz si es necesario
-- ✅ **Exportación automática a WAV** de todas las señales intermedias
-- ✅ **Visualizaciones espectrales** en cada etapa del proceso
-- ✅ **Arquitectura modular** con 6 módulos independientes
+- **Audio I/O en tiempo real** con `sounddevice` (reproducción y grabación simultánea)
+- **25 bandas de tercios de octava** según IEC 61260-1:2014
+- **Filtros Butterworth SOS** para estabilidad numérica en graves
+- **Verificación automática de Nyquist** con auto-switch a 48 kHz si es necesario
+- **Exportación automática a WAV** de todas las señales intermedias
+- **Visualizaciones espectrales** en cada etapa del proceso
+- **Arquitectura modular** con 6 módulos independientes
 
 ---
 
-## 🏗️ Estructura del Proyecto
+## Estructura del Proyecto
 
 ```
 equalizacion-ambientes/
-├── funciones/              # 📦 Módulos de Python
+├── funciones/                      # Módulos de Python
 │   ├── __init__.py
-│   ├── generar_ruido.py    # Generación de ruido rosa (IIR)
-│   ├── filtros.py          # Banco de filtros Butterworth (SOS) + Tercios de octava
-│   ├── analisis_potencia.py # Cálculo de potencia por banda
-│   ├── ganancias.py        # Cálculo de ganancias G = √(Pk/Pi)
-│   ├── ecualizacion.py     # Aplicación de ecualización
-│   └── audio_io.py         # I/O de audio en tiempo real (sounddevice)
+│   ├── generar_ruido.py            # Generación de ruido rosa (IIR)
+│   ├── filtros.py                  # Banco de filtros Butterworth (SOS)
+│   ├── analisis_potencia.py        # Cálculo de potencia por banda
+│   ├── ganancias.py                # Cálculo de ganancias G = √(Pk/Pi)
+│   ├── ecualizacion.py             # Aplicación de ecualización
+│   └── audio_io.py                 # I/O de audio en tiempo real
 │
-├── data/                   # 💾 Archivos de audio exportados
-│   ├── ruido_rosa.wav      # Señal de prueba original
-│   ├── señal_salon.wav     # Grabación del salón sin ecualización
-│   ├── señal_ecualizada.wav # Señal pre-compensada
-│   ├── señal_final.wav     # Validación con ecualización
-│   └── README.md           # Documentación de archivos
+├── data/                           # Archivos exportados
+│   ├── ruido_rosa.wav              # Señal de prueba original
+│   ├── señal_salon.wav             # Grabación del salón sin EQ
+│   ├── señal_ecualizada.wav        # Señal pre-compensada
+│   ├── señal_final.wav             # Validación con EQ
+│   ├── coeficientes_ecualizacion.pkl  # Ganancias + filtros guardados
+│   └── cancion_ecualizado.wav      # Música procesada (output)
 │
-├── main.ipynb              # 📓 Notebook principal (medición real en salón)
-├── requirements.txt        # Dependencias Python
-└── README.md               # Este archivo
+├── main.ipynb                      # (1) Medición del salón
+├── aplicar_ecualizacion_musica.ipynb  # (2) Aplicación a música
+├── requirements.txt                # Dependencias Python
+└── README.md                       # Este archivo
 ```
 
 ---
 
-## 🚀 Instalación
+## Instalación
 
 ```bash
 # 1. Clonar el repositorio
@@ -83,25 +85,43 @@ jupyter notebook main.ipynb
 
 ---
 
-## 📖 Uso
+## Uso
 
-### Notebook Interactivo (Recomendado)
+### (1) Medición y Calibración del Salón
 
 ```bash
 jupyter notebook main.ipynb
 ```
 
-El notebook `main.ipynb` incluye el flujo completo de medición real:
-- ✅ **Paso 0:** Importación de módulos y configuración de dispositivos de audio
-- ✅ **Paso 1:** Configuración del sistema (25 bandas tercios de octava)
-- ✅ **Paso 2:** Generación de ruido rosa + exportación a WAV
-- ✅ **Paso 2bis:** Reproducción y grabación simultánea en el salón
-- ✅ **Paso 3:** Diseño del banco de filtros (25 bandas SOS)
-- ✅ **Paso 4:** Análisis de potencia de la respuesta del salón
-- ✅ **Paso 5:** Cálculo de ganancias de ecualización
-- ✅ **Paso 6:** Aplicación de ecualización (pre-compensación)
-- ✅ **Paso 7:** Validación (reproducir señal ecualizada y medir mejora)
-- ✅ **Visualizaciones:** Comparación espectral completa antes/después
+El notebook `main.ipynb` realiza la medición acústica completa del salón:
+- **Paso 1:** Configuración del sistema (25 bandas tercios de octava)
+- **Paso 2:** Generación de ruido rosa + reproducción y grabación simultánea
+- **Paso 3:** Diseño del banco de filtros (25 bandas SOS)
+- **Paso 4:** Análisis de potencia de la respuesta del salón
+- **Paso 5:** Cálculo de ganancias de ecualización + **guardado de coeficientes**
+- **Paso 6:** Aplicación de ecualización (pre-compensación)
+- **Paso 7:** Validación (reproducir señal ecualizada y medir mejora)
+
+**Salida:** Genera `data/coeficientes_ecualizacion.pkl` con las ganancias y filtros.
+
+### (2) Aplicación a Música Real
+
+```bash
+jupyter notebook aplicar_ecualizacion_musica.ipynb
+```
+
+El notebook `aplicar_ecualizacion_musica.ipynb` aplica la ecualización a canciones:
+- **Carga** coeficientes de `main.ipynb`
+- **Importa** archivo WAV (canción, podcast, etc.)
+- **Aplica** ecualización automáticamente (filtra + aplica ganancias)
+- **Compara** A/B: original vs ecualizada (espectro + audio)
+- **Exporta** resultado ecualizado
+
+**Uso típico:**
+1. Ejecutar `main.ipynb` primero (medición del salón)
+2. Copiar canción en `data/cancion.wav`
+3. Ejecutar `aplicar_ecualizacion_musica.ipynb`
+4. Escuchar diferencias y exportar resultado
 
 ### Uso desde Python
 
@@ -139,12 +159,12 @@ señal_final = reproducir_y_grabar_simultaneo(señal_ecualizada, fs, volumen=0.6
 # 8. Exportar a WAV
 wavfile.write('data/señal_ecualizada.wav', fs, (señal_ecualizada * 32767).astype('int16'))
 
-print(f"✓ Ecualización completada y exportada")
+print("Ecualización completada y exportada")
 ```
 
 ---
 
-## 🎓 Fundamento Teórico
+## Fundamento Teórico
 
 ### Método de Banco de Filtros (Filterbank)
 
@@ -179,10 +199,10 @@ Con normalización para evitar clipping: $\max(|y[n]|) \leq 0.95$
 ### ¿Por qué Ruido Rosa?
 
 El **ruido rosa** tiene densidad espectral $S(f) \propto 1/f$:
-- ✅ **Energía constante por octava** (ideal para análisis logarítmico)
-- ✅ Cubre todo el espectro audible uniformemente
-- ✅ Similar a la percepción del oído humano
-- ✅ Estándar en mediciones acústicas profesionales
+- **Energía constante por octava** (ideal para análisis logarítmico)
+- Cubre todo el espectro audible uniformemente
+- Similar a la percepción del oído humano
+- Estándar en mediciones acústicas profesionales
 
 ### Second-Order Sections (SOS)
 
@@ -194,18 +214,18 @@ Para frecuencias graves (<125 Hz), los filtros IIR tradicionales (forma $b, a$) 
 - Compatible con `scipy.signal.sosfiltfilt()`
 
 ```python
-# ✅ Recomendado (SOS)
+# Recomendado (SOS)
 sos = signal.butter(orden, wn, btype='band', output='sos')
 señal_filtrada = signal.sosfiltfilt(sos, señal)
 
-# ❌ Menos estable en graves
+# Menos estable en graves
 b, a = signal.butter(orden, wn, btype='band')
 señal_filtrada = signal.filtfilt(b, a, señal)
 ```
 
 ---
 
-## ⚙️ Configuración del Sistema
+## Configuración del Sistema
 
 ### Bandas de Frecuencia (IEC 61260-1:2014)
 
@@ -244,7 +264,7 @@ filtros, fc = diseñar_banco_filtros(
 )
 
 # Output:
-# ⚠️  AVISO: Frecuencia máxima requerida (22627 Hz) supera Nyquist (fs/2 = 22050 Hz)
+# AVISO: Frecuencia máxima requerida (22627 Hz) supera Nyquist (fs/2 = 22050 Hz)
 #     Cambiando automáticamente de fs=44100 Hz a fs=48000 Hz
 #     Nuevo límite de Nyquist: 24000 Hz
 ```
@@ -258,7 +278,7 @@ filtros, fc = diseñar_banco_filtros(
 
 ### Métodos de Filtrado
 
-#### MÉTODO 1: Butterworth SOS (✅ Recomendado)
+#### MÉTODO 1: Butterworth SOS (Recomendado)
 
 ```python
 filtros, fc = diseñar_banco_filtros(
@@ -271,10 +291,10 @@ filtros, fc = diseñar_banco_filtros(
 ```
 
 **Ventajas:**
-- ✅ Funciona perfecto hasta 63 Hz
-- ✅ Estable numéricamente (sin overflow)
-- ✅ Rápido (menos operaciones que FIR)
-- ✅ Simple de implementar
+- Funciona perfecto hasta 63 Hz
+- Estable numéricamente (sin overflow)
+- Rápido (menos operaciones que FIR)
+- Simple de implementar
 
 #### MÉTODO 2: Mixto (FIR + SOS)
 
@@ -342,15 +362,15 @@ Potencias compensadas:
 
 ### Validación del Sistema
 
-✅ **Filtros SOS funcionando:** 8/8 bandas diseñadas  
-✅ **Graves estables:** 63 Hz y 125 Hz sin overflow  
-✅ **Potencias balanceadas:** Rango <2 dB ideal para ruido rosa  
-✅ **Ecualización efectiva:** Reducción de desviación espectral  
-✅ **Sin clipping:** Normalización automática a 0.95 máximo
+**Filtros SOS funcionando:** 8/8 bandas diseñadas  
+**Graves estables:** 63 Hz y 125 Hz sin overflow  
+**Potencias balanceadas:** Rango <2 dB ideal para ruido rosa  
+**Ecualización efectiva:** Reducción de desviación espectral  
+**Sin clipping:** Normalización automática a 0.95 máximo
 
 ---
 
-## 📚 Módulos del Sistema
+## Módulos del Sistema
 
 ### `funciones/generar_ruido.py`
 Generación de ruido rosa con dos métodos:
@@ -415,7 +435,7 @@ Reproducción y grabación de audio en tiempo real:
 
 ---
 
-## 🛠️ Troubleshooting
+## Troubleshooting
 
 ### Error: "No module named 'sounddevice'"
 ```bash
@@ -440,14 +460,14 @@ sd.default.device = [input_id, output_id]
 ```
 
 ### Error: "ValueError: The truth value of an array..."
-✅ **Solución:** Ya está corregido en el notebook. Asegurate de usar:
+**Solución:** Ya está corregido en el notebook. Asegurate de usar:
 
 ```python
 ganancias, ganancias_db = calcular_ganancias_ecualizacion(potencias, fc)
 ```
 
 ### Warning: "Banda 16000 Hz demasiado alta para fs=44100"
-✅ **Solución:** El sistema cambia automáticamente a fs=48000
+**Solución:** El sistema cambia automáticamente a fs=48000
 
 ```python
 bandas = generar_bandas_tercios_octava(f_min=63, f_max=16000)
@@ -463,7 +483,7 @@ filtros, fc = diseñar_banco_filtros(bandas, fs=44100, usar_sos=True)
 
 ---
 
-## � Próximos Pasos
+## Próximos Pasos
 
 ### Integración con Audio Real
 
@@ -502,7 +522,7 @@ guardar_wav('output/musica_ecualizada.wav', audio_ecualizado, fs)
 
 ---
 
-## 📖 Referencias Técnicas
+## Referencias Técnicas
 
 ### Documentación
 - [scipy.signal.butter](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html) - Diseño de filtros Butterworth
@@ -522,7 +542,7 @@ guardar_wav('output/musica_ecualizada.wav', audio_ecualizado, fs)
 
 ---
 
-## 📝 Autor
+## Autor
 
 **Joaquín Martirena y Domenico Federico**  
 Materia: Muestreo y Procesamiento de Señales  
